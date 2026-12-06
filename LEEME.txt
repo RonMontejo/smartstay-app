@@ -1,0 +1,32 @@
+SmartStay - app web instalable (v1.0)
+
+QUE ES
+Control remoto de SmartStay desde cualquier red: abrir cerraduras, armar/desarmar, silenciar,
+ver el estado de los nodos y los eventos. Usa el mismo broker MQTT (EMQX) que ya configuraste
+en el gateway. La configuracion completa (usuarios, WiFi, horarios) sigue en el panel del gateway.
+
+COMO PUBLICARLA (necesita https para poder instalarse)
+Opcion A - GitHub Pages (gratis y permanente)
+ 1. Crea un repositorio publico nuevo en github.com (por ejemplo "smartstay-app").
+ 2. Sube TODO el contenido de esta carpeta (index.html, mqtt.min.js, sw.js, manifest.webmanifest, logo.svg, carpeta icons).
+ 3. Settings > Pages > Source: "Deploy from a branch" > rama main, carpeta /(root) > Save.
+ 4. En un minuto tendras la direccion https://TU-USUARIO.github.io/smartstay-app/
+
+Opcion B - Netlify Drop (rapida)
+ 1. Entra a app.netlify.com/drop y arrastra esta carpeta completa.
+ 2. Crea una cuenta para que el sitio no se borre.
+
+INSTALAR EN EL CELULAR
+ Android (Chrome): abre la direccion > menu de los tres puntos > "Instalar app" o "Agregar a pantalla de inicio".
+ iPhone (Safari): boton Compartir > "Agregar a pantalla de inicio".
+
+PRIMER USO
+ Servidor: la Address de tu despliegue EMQX (ejemplo jc9ee9c6.ala.us-east-1.emqxsl.com)
+ Puerto: 8084 (WebSocket seguro; si pones 8883 la app lo cambia a 8084)
+ Usuario y contrasena: los de EMQX > Access Control > Client Authentication
+ Base de temas: smartstay
+
+NOTAS
+ - Las credenciales se guardan solo en el telefono. Crea un usuario distinto en EMQX para cada persona.
+ - La sirena y las alertas locales solo funcionan con la app abierta. Con la app cerrada sigue avisando ntfy.
+ - Para abrir una cerradura se toca dos veces el boton (la primera pide confirmar).

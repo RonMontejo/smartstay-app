@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SmartStay">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>SmartStay</title>
+<style>
+:root{--bg:#14110f;--card:#211c18;--tx:#f3ece6;--mut:#9c8f84;--or:#ff7a21;--ok:#2fbf71;--bad:#ef4b4b;--warn:#f0b429;--line:#2e2823}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);
+ padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));max-width:900px;margin:auto}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{flex:1;min-width:0}.logo svg{display:block;height:auto;width:min(100%,300px)}
+.chip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:#3a322b;color:var(--tx);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.chip i{width:8px;height:8px;border-radius:50%;background:currentColor;display:block}
+.chip.ok{background:var(--ok);color:#06210f}.chip.ok i{animation:pulse 1.6s infinite}
+.chip.bad{background:var(--bad);color:#fff}.chip.warn{background:var(--warn);color:#2a1d00}
+@keyframes pulse{50%{opacity:.25}}
+.ico{background:#3a322b;color:var(--tx);border:0;border-radius:10px;width:40px;height:40px;font-size:19px;padding:0;margin:0;cursor:pointer}
+h2{font-size:13px;color:var(--mut);margin:20px 0 8px;font-weight:800;font-style:italic;letter-spacing:.12em;text-transform:uppercase}
+.meta{font-size:12px;color:var(--mut);margin-bottom:8px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border-radius:12px;padding:14px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--warn),var(--or) 55%,var(--bad))}
+.hd{display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px}
+.nm{font-weight:800;font-style:italic;font-size:16px}
+.bd{font-size:12px;padding:2px 8px;border-radius:99px;font-weight:600}.on{background:var(--ok);color:#000}.off{background:var(--bad)}
+ul{list-style:none;padding:0;margin:0 0 10px}li{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.dim{color:var(--mut)}
+button{background:var(--or);color:#000;border:0;border-radius:10px;padding:11px 14px;font-weight:800;font-size:14px;margin:0 6px 6px 0;cursor:pointer;font-family:inherit}
+button.sec{background:#3a322b;color:var(--tx)}button:disabled{opacity:.4}
+button.cur{outline:2px solid var(--or);outline-offset:2px}
+button.confirm{background:var(--warn)}
+.alarm{background:var(--bad);color:#fff;border-radius:12px;padding:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.alarm.pend{background:var(--warn);color:#000}.alarm button{background:#fff;color:#000;margin:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;margin:8px 0}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 14px}.modes button{margin:0;padding:11px 6px;font-size:13px}
+#ev li{font-size:13px;align-items:flex-start}#ev li span:last-child{white-space:nowrap;color:var(--mut);font-size:12px}
+#ev li.al{color:var(--bad);font-weight:700}
+form{display:grid;gap:8px;font-size:13px}
+input{background:#14110f;color:var(--tx);border:1px solid #3a322b;border-radius:8px;padding:11px;font-size:15px;max-width:100%;width:100%}
+label{display:grid;gap:3px;color:var(--mut)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.msg{font-size:12px;color:var(--mut)}.msg.err{color:var(--bad)}
+a.btn{display:inline-block;background:#3a322b;color:var(--tx);border-radius:10px;padding:11px 14px;font-weight:800;font-size:14px;text-decoration:none}
+#splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9;animation:sp 2s ease forwards}
+#splash .logo{flex:none}#splash .logo svg{width:min(80vw,380px)}
+@keyframes sp{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}#splash{display:none}}
+</style></head><body>
+
+<div id="splash"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 869 176" role="img" aria-label="SmartStay">
+<defs><linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe6c8"/></linearGradient></defs>
+<path d="M102.2384 69.44 102.0368 70.88H77.1968L77.264 70.4Q77.768 66.80000000000001 75.464 64.4Q73.16 62.0 67.75999999999999 62.0Q62.480000000000004 62.0 59.44160000000001 63.56Q56.403200000000005 65.12 56.084 67.4Q55.6304 70.64 59.252 72.2Q62.8736 73.76 71.1584 75.44Q80.83279999999999 77.48 86.942 79.7Q93.0512 81.92 97.1456 86.96000000000001Q101.24000000000001 92.0 100.15039999999999 100.64Q98.10079999999999 115.28 87.2096 122.36Q76.3184 129.44 59.7584 129.44Q40.4384 129.44 30.605600000000003 122.96000000000001Q20.7728 116.48 23.0744 100.04H48.154399999999995Q47.2808 106.28 50.2268 108.38Q53.1728 110.48 60.0128 110.48Q65.0528 110.48 68.50399999999999 109.4Q71.95519999999999 108.32 72.4256 104.96000000000001Q72.84559999999999 101.96000000000001 69.3956 100.46000000000001Q65.9456 98.96000000000001 57.900800000000004 97.28Q48.1232 95.12 41.8508 92.78Q35.5784 90.44 31.4144 85.03999999999999Q27.2504 79.64 28.544 70.4Q30.4424 56.84 41.8412 50.42Q53.24 44.0 69.32 44.0Q85.16 44.0 94.46119999999999 50.42Q103.7624 56.84 102.2384 69.44ZM178.44 128.0 182.6064 98.24000000000001Q183.3792 92.72 184.61399999999998 86.9Q185.84879999999998 81.08 186.8832 77.12Q187.9176 73.16 188.18880000000001 72.08000000000001H187.7088L164.64 128.0H143.88L136.332 72.2H135.852Q135.8208 73.28 135.8148 77.18Q135.8088 81.08 135.474 86.9Q135.13920000000002 92.72 134.3664 98.24000000000001L130.2 128.0H105.84L117.39840000000001 45.44H154.8384L160.6488 93.08H161.1288L180.1584 45.44H216.2784L204.72 128.0ZM274.12 128.0 272.2696 116.36H243.3496L238.24 128.0H211.12L252.79840000000002 45.44H283.63840000000005L302.20000000000005 128.0ZM251.45680000000002 97.88H269.33680000000004L264.81280000000004 68.48H264.3328ZM377.39840000000004 93.44 390.92 128.0H361.16L350.7368 97.88H340.89680000000004L336.68 128.0H310.16L321.71840000000003 45.44H372.2384Q381.11840000000007 45.44 386.93960000000004 48.86Q392.7608 52.28 395.12600000000003 58.1Q397.49120000000005 63.92 396.53360000000004 70.76Q395.47520000000003 78.32 390.5384 84.44Q385.6016 90.56 377.39840000000004 93.44ZM363.0008 64.28H345.60080000000005L343.46720000000005 79.52000000000001H360.8672Q363.98720000000003 79.52000000000001 366.458 77.30000000000001Q368.9288 75.08000000000001 369.3824 71.84Q369.836 68.6 367.9784 66.44Q366.12080000000003 64.28 363.0008 64.28ZM457.64160000000004 66.56 449.04 128.0H422.52000000000004L431.12160000000006 66.56H404.00160000000005L406.95840000000004 45.44H487.5984L484.64160000000004 66.56ZM565.5184 69.44 565.3168000000001 70.88H540.4768L540.544 70.4Q541.048 66.80000000000001 538.744 64.4Q536.44 62.0 531.0400000000001 62.0Q525.76 62.0 522.7216000000001 63.56Q519.6832 65.12 519.364 67.4Q518.9104 70.64 522.5319999999999 72.2Q526.1536 73.76 534.4384 75.44Q544.1128 77.48 550.222 79.7Q556.3312000000001 81.92 560.4256 86.96000000000001Q564.52 92.0 563.4304 100.64Q561.3808 115.28 550.4896000000001 122.36Q539.5984000000001 129.44 523.0384 129.44Q503.71840000000003 129.44 493.88560000000007 122.96000000000001Q484.05280000000005 116.48 486.35440000000006 100.04H511.43440000000004Q510.56080000000003 106.28 513.5068 108.38Q516.4528 110.48 523.2928 110.48Q528.3328 110.48 531.7840000000001 109.4Q535.2352000000001 108.32 535.7056 104.96000000000001Q536.1256000000001 101.96000000000001 532.6756 100.46000000000001Q529.2256 98.96000000000001 521.1808000000001 97.28Q511.4032 95.12 505.1308 92.78Q498.8584 90.44 494.69440000000003 85.03999999999999Q490.53040000000004 79.64 491.824 70.4Q493.72240000000005 56.84 505.12120000000004 50.42Q516.52 44.0 532.6 44.0Q548.44 44.0 557.7412 50.42Q567.0424 56.84 565.5184 69.44ZM626.9216000000001 66.56 618.32 128.0H591.8000000000001L600.4016 66.56H573.2816L576.2384000000001 45.44H656.8784L653.9216000000001 66.56ZM710.7600000000001 128.0 708.9096000000001 116.36H679.9896000000001L674.8800000000001 128.0H647.7600000000001L689.4384 45.44H720.2784L738.84 128.0ZM688.0968 97.88H705.9768L701.4528 68.48H700.9728ZM798.0400000000001 128.0H771.5200000000001L776.0056000000001 95.96000000000001L750.3184000000001 45.44H780.7984000000001L792.7912000000001 72.92H793.2712L812.9584000000001 45.44H841.8784L802.5256 95.96000000000001Z" fill="url(#lw)"/>
+<polygon points="22,146 861,146 849,152 10,152" fill="#ff7a21"/><polygon points="48,156 791,156 779,162 36,162" fill="#f0b429"/><polygon points="74,166 721,166 709,172 62,172" fill="#ef4b4b"/>
+</svg></div></div>
+
+<header>
+ <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 869 176" role="img" aria-label="SmartStay">
+<defs><linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe6c8"/></linearGradient></defs>
+<path d="M102.2384 69.44 102.0368 70.88H77.1968L77.264 70.4Q77.768 66.80000000000001 75.464 64.4Q73.16 62.0 67.75999999999999 62.0Q62.480000000000004 62.0 59.44160000000001 63.56Q56.403200000000005 65.12 56.084 67.4Q55.6304 70.64 59.252 72.2Q62.8736 73.76 71.1584 75.44Q80.83279999999999 77.48 86.942 79.7Q93.0512 81.92 97.1456 86.96000000000001Q101.24000000000001 92.0 100.15039999999999 100.64Q98.10079999999999 115.28 87.2096 122.36Q76.3184 129.44 59.7584 129.44Q40.4384 129.44 30.605600000000003 122.96000000000001Q20.7728 116.48 23.0744 100.04H48.154399999999995Q47.2808 106.28 50.2268 108.38Q53.1728 110.48 60.0128 110.48Q65.0528 110.48 68.50399999999999 109.4Q71.95519999999999 108.32 72.4256 104.96000000000001Q72.84559999999999 101.96000000000001 69.3956 100.46000000000001Q65.9456 98.96000000000001 57.900800000000004 97.28Q48.1232 95.12 41.8508 92.78Q35.5784 90.44 31.4144 85.03999999999999Q27.2504 79.64 28.544 70.4Q30.4424 56.84 41.8412 50.42Q53.24 44.0 69.32 44.0Q85.16 44.0 94.46119999999999 50.42Q103.7624 56.84 102.2384 69.44ZM178.44 128.0 182.6064 98.24000000000001Q183.3792 92.72 184.61399999999998 86.9Q185.84879999999998 81.08 186.8832 77.12Q187.9176 73.16 188.18880000000001 72.08000000000001H187.7088L164.64 128.0H143.88L136.332 72.2H135.852Q135.8208 73.28 135.8148 77.18Q135.8088 81.08 135.474 86.9Q135.13920000000002 92.72 134.3664 98.24000000000001L130.2 128.0H105.84L117.39840000000001 45.44H154.8384L160.6488 93.08H161.1288L180.1584 45.44H216.2784L204.72 128.0ZM274.12 128.0 272.2696 116.36H243.3496L238.24 128.0H211.12L252.79840000000002 45.44H283.63840000000005L302.20000000000005 128.0ZM251.45680000000002 97.88H269.33680000000004L264.81280000000004 68.48H264.3328ZM377.39840000000004 93.44 390.92 128.0H361.16L350.7368 97.88H340.89680000000004L336.68 128.0H310.16L321.71840000000003 45.44H372.2384Q381.11840000000007 45.44 386.93960000000004 48.86Q392.7608 52.28 395.12600000000003 58.1Q397.49120000000005 63.92 396.53360000000004 70.76Q395.47520000000003 78.32 390.5384 84.44Q385.6016 90.56 377.39840000000004 93.44ZM363.0008 64.28H345.60080000000005L343.46720000000005 79.52000000000001H360.8672Q363.98720000000003 79.52000000000001 366.458 77.30000000000001Q368.9288 75.08000000000001 369.3824 71.84Q369.836 68.6 367.9784 66.44Q366.12080000000003 64.28 363.0008 64.28ZM457.64160000000004 66.56 449.04 128.0H422.52000000000004L431.12160000000006 66.56H404.00160000000005L406.95840000000004 45.44H487.5984L484.64160000000004 66.56ZM565.5184 69.44 565.3168000000001 70.88H540.4768L540.544 70.4Q541.048 66.80000000000001 538.744 64.4Q536.44 62.0 531.0400000000001 62.0Q525.76 62.0 522.7216000000001 63.56Q519.6832 65.12 519.364 67.4Q518.9104 70.64 522.5319999999999 72.2Q526.1536 73.76 534.4384 75.44Q544.1128 77.48 550.222 79.7Q556.3312000000001 81.92 560.4256 86.96000000000001Q564.52 92.0 563.4304 100.64Q561.3808 115.28 550.4896000000001 122.36Q539.5984000000001 129.44 523.0384 129.44Q503.71840000000003 129.44 493.88560000000007 122.96000000000001Q484.05280000000005 116.48 486.35440000000006 100.04H511.43440000000004Q510.56080000000003 106.28 513.5068 108.38Q516.4528 110.48 523.2928 110.48Q528.3328 110.48 531.7840000000001 109.4Q535.2352000000001 108.32 535.7056 104.96000000000001Q536.1256000000001 101.96000000000001 532.6756 100.46000000000001Q529.2256 98.96000000000001 521.1808000000001 97.28Q511.4032 95.12 505.1308 92.78Q498.8584 90.44 494.69440000000003 85.03999999999999Q490.53040000000004 79.64 491.824 70.4Q493.72240000000005 56.84 505.12120000000004 50.42Q516.52 44.0 532.6 44.0Q548.44 44.0 557.7412 50.42Q567.0424 56.84 565.5184 69.44ZM626.9216000000001 66.56 618.32 128.0H591.8000000000001L600.4016 66.56H573.2816L576.2384000000001 45.44H656.8784L653.9216000000001 66.56ZM710.7600000000001 128.0 708.9096000000001 116.36H679.9896000000001L674.8800000000001 128.0H647.7600000000001L689.4384 45.44H720.2784L738.84 128.0ZM688.0968 97.88H705.9768L701.4528 68.48H700.9728ZM798.0400000000001 128.0H771.5200000000001L776.0056000000001 95.96000000000001L750.3184000000001 45.44H780.7984000000001L792.7912000000001 72.92H793.2712L812.9584000000001 45.44H841.8784L802.5256 95.96000000000001Z" fill="url(#lw)"/>
+<polygon points="22,146 861,146 849,152 10,152" fill="#ff7a21"/><polygon points="48,156 791,156 779,162 36,162" fill="#f0b429"/><polygon points="74,166 721,166 709,172 62,172" fill="#ef4b4b"/>
+</svg></div>
+ <div id="chip" class="chip"><i></i><span>Sin configurar</span></div>
+ <button class="ico" id="gear" aria-label="Ajustes">&#9881;</button>
+</header>
+
+<section id="vSet" hidden>
+ <div class="card">
+  <h2 style="margin-top:6px">Conexión</h2>
+  <form id="fSet" autocomplete="off">
+   <div class="msg">Datos de tu broker MQTT (los mismos que usa el gateway en «Internet remoto»). Se guardan solo en este teléfono.</div>
+   <label>Servidor <input name="host" placeholder="xxxxxxxx.ala.us-east-1.emqxsl.com" autocapitalize="off" spellcheck="false" required></label>
+   <div class="row">
+    <label>Puerto WebSocket <input name="port" type="number" inputmode="numeric" value="8084" min="1" max="65535" required></label>
+    <label>Base de temas <input name="base" value="smartstay" autocapitalize="off" required></label>
+   </div>
+   <label>Usuario <input name="user" autocapitalize="off" spellcheck="false" required></label>
+   <label>Contraseña <input name="pass" type="password" autocomplete="off" required></label>
+   <div class="msg">Usa el puerto 8084 (WebSocket seguro), no el 8883. Cada persona debería tener su propio usuario en EMQX, para poder quitarle el acceso sin afectar a los demás.</div>
+   <div><button>Conectar</button><button type="button" class="sec" id="bClose" hidden>Volver</button><span id="smsg" class="msg"></span></div>
+  </form>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <h2 style="margin-top:6px">Este teléfono</h2>
+  <div class="bar">
+   <button type="button" class="sec" id="bNotif">Activar alertas</button>
+   <button type="button" class="sec" id="bSnd">Sonido: sí</button>
+   <button type="button" class="sec" id="bInst" hidden>Instalar app</button>
+  </div>
+  <div class="msg" id="nInfo">Las alertas y la sirena solo funcionan con la app abierta. Para recibir avisos con la app cerrada, sigue usando ntfy.</div>
+  <div class="bar"><button type="button" class="sec" id="bOut">Borrar datos de este teléfono</button></div>
+ </div>
+</section>
+
+<section id="vMain" hidden>
+ <div id="gwBar" class="alarm pend" hidden><div><b>GATEWAY SIN CONEXIÓN</b><br><span>El gateway no está conectado a internet. Los comandos no llegarán.</span></div></div>
+ <div id="alarmBar" class="alarm" hidden><div><b>ALARMA ACTIVA</b><br><span>Sonando en los nodos con alarma</span></div><button id="sil">Silenciar</button></div>
+ <div id="pendBar" class="alarm pend" hidden><div><b>ENTRADA DETECTADA</b><br><span id="pendTxt"></span></div><button id="pcancel">Soy yo, cancelar</button></div>
+ <div class="meta" id="info"></div>
+ <div class="modes">
+  <button id="bArm">Armar (perimetral)</button><button class="sec" id="bSch">Por horario</button><button class="sec" id="bOff">Desarmar</button>
+ </div>
+ <div class="grid" id="nodes"></div>
+
+ <h2>Eventos</h2>
+ <div class="card"><ul id="ev" style="margin:0"></ul><div id="evEmpty" class="dim" style="font-size:13px">Aquí aparecerán los eventos nuevos mientras la app esté abierta.</div></div>
+
+ <h2>Configuración completa</h2>
+ <div class="card">
+  <div class="msg" style="margin-bottom:10px">Usuarios, WiFi, horarios y sensores se configuran en el panel del gateway. Solo se abre con el teléfono conectado a la misma red WiFi que el gateway.</div>
+  <a class="btn" id="aPanel" href="#" target="_blank" rel="noopener" hidden>Abrir panel del gateway</a>
+  <div class="msg" id="panelNo">Aparecerá cuando llegue el estado del gateway.</div>
+ </div>
+ <div class="meta" id="foot" style="margin-top:14px;text-align:center"></div>
+</section>
+
+<script src="mqtt.min.js"></script>
+<script>
+(function(){
+'use strict';
+var APP='1.0';
+var $=function(s){return document.querySelector(s)};
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function del(k){try{localStorage.removeItem(k)}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+var cfg=load('ss_cfg'), state=null, stateAt=0, gw='?', client=null, connErr='', link='off';
+var evs=load('ss_ev')||[], muted=!!load('ss_mute'), cards={}, armTimer={}, pendOpen={}, lastCmdMode=null;
+
+/* ---------- pantallas ---------- */
+function show(v){$('#vSet').hidden=v!=='set';$('#vMain').hidden=v!=='main'}
+function chip(txt,cls){var c=$('#chip');c.className='chip '+(cls||'');c.querySelector('span').textContent=txt}
+
+/* ---------- ajustes ---------- */
+var fSet=$('#fSet');
+function openSet(){
+  if(cfg){fSet.host.value=cfg.host;fSet.port.value=cfg.port;fSet.user.value=cfg.user;fSet.pass.value=cfg.pass;fSet.base.value=cfg.base}
+  $('#bClose').hidden=!cfg;show('set');refreshNotifBtn();
+}
+$('#gear').onclick=function(){ if(!$('#vSet').hidden && cfg){show('main')} else openSet() };
+$('#bClose').onclick=function(){show('main')};
+fSet.onsubmit=function(e){
+  e.preventDefault();
+  var h=fSet.host.value.trim().replace(/^mqtts?:\/\//,'').replace(/\/.*$/,'');
+  if(/^wss?:\/\//.test(fSet.host.value.trim()))h=fSet.host.value.trim();
+  cfg={host:h,port:(function(p){return !p||p===8883?8084:p})(parseInt(fSet.port.value,10)),user:fSet.user.value.trim(),pass:fSet.pass.value,base:(fSet.base.value.trim()||'smartstay').replace(/^\/+|\/+$/g,'')};
+  save('ss_cfg',cfg);state=null;stateAt=0;gw='?';$('#smsg').textContent='';
+  show('main');connect();render();
+};
+$('#bOut').onclick=function(){
+  if(client){try{client.end(true)}catch(e){}client=null}
+  del('ss_cfg');del('ss_ev');cfg=null;evs=[];state=null;cards={};$('#nodes').innerHTML='';link='off';
+  fSet.reset();chip('Sin configurar','');openSet();
+};
+
+/* ---------- MQTT ---------- */
+function connect(){
+  if(client){try{client.end(true)}catch(e){}client=null}
+  if(!cfg)return;
+  var url=/^wss?:\/\//.test(cfg.host)?cfg.host:'wss://'+cfg.host+':'+cfg.port+'/mqtt';
+  link='connecting';connErr='';updChip();
+  try{
+    client=mqtt.connect(url,{username:cfg.user,password:cfg.pass,clientId:'ssapp-'+Math.random().toString(16).slice(2,10),
+      keepalive:30,reconnectPeriod:3000,connectTimeout:8000,clean:true});
+  }catch(e){connErr='Dirección no válida';link='err';updChip();return}
+  var B=cfg.base;
+  client.on('connect',function(){
+    link='on';connErr='';updChip();
+    client.subscribe([B+'/estado',B+'/evento',B+'/gw'],{qos:0});
+  });
+  client.on('reconnect',function(){if(link!=='err')link='connecting';updChip()});
+  client.on('offline',function(){if(link!=='err')link='connecting';updChip()});
+  client.on('close',function(){if(link==='on')link='connecting';updChip()});
+  client.on('error',function(e){
+    var m=String(e&&e.message||e);
+    if(/not authorized|bad user|Connection refused: (Not authorized|Bad)/i.test(m)){connErr='Usuario o contraseña incorrectos';link='err';try{client.end(true)}catch(x){}}
+    else connErr='Sin conexión al servidor';
+    updChip();
+  });
+  client.on('message',function(topic,payload){
+    var s=payload.toString();
+    if(topic===B+'/estado'){try{state=JSON.parse(s);stateAt=Date.now();render()}catch(e){}}
+    else if(topic===B+'/gw'){gw=s;updChip();render()}
+    else if(topic===B+'/evento'){addEvent(s)}
+  });
+}
+function cmd(t){ if(client&&client.connected){client.publish(cfg.base+'/cmd',t,{qos:0});return true} return false }
+
+function updChip(){
+  if(!cfg){chip('Sin configurar','');return}
+  if(link==='err'){chip(connErr,'bad');return}
+  if(link==='connecting'||link==='off'){chip(connErr||'Conectando…','warn');return}
+  if(gw==='offline'){chip('Gateway sin conexión','bad');return}
+  if(!state){chip('Esperando datos…','warn');return}
+  var age=(Date.now()-stateAt)/1000;
+  if(age>35){chip('Datos de hace '+fmt(age*1000),'warn');return}
+  chip('En línea','ok');
+}
+
+/* ---------- eventos ---------- */
+function addEvent(s){
+  var ev={t:Date.now(),s:s};evs.unshift(ev);evs=evs.slice(0,80);save('ss_ev',evs);
+  var m=/^Apertura \(internet\) -> (.+): (OK|FALLO)$/.exec(s);
+  if(m)openResult(m[1],m[2]==='OK');
+  if(/^ALARMA/.test(s))alertAlarm(s);
+  renderEv();
+}
+function renderEv(){
+  var ul=$('#ev');$('#evEmpty').hidden=evs.length>0;
+  ul.innerHTML=evs.slice(0,40).map(function(e){
+    var d=new Date(e.t),hh=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);
+    return '<li'+(/^ALARMA/.test(e.s)?' class="al"':'')+'><span>'+esc(e.s)+'</span><span>'+hh+'</span></li>'}).join('');
+}
+function fmt(ms){var s=Math.round(ms/1000);if(s<60)return s+' s';if(s<3600)return Math.round(s/60)+' min';return Math.round(s/3600)+' h'}
+
+/* ---------- alertas locales ---------- */
+var actx=null;
+function unlock(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
+document.addEventListener('pointerdown',unlock);
+function siren(){
+  if(!actx||muted)return;
+  try{var o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;
+    o.type='square';g.gain.value=.07;o.connect(g);g.connect(actx.destination);
+    for(var i=0;i<8;i++)o.frequency.setValueAtTime(i%2?660:990,t+i*.4);
+    o.start(t);o.stop(t+3.2)}catch(e){}
+}
+function alertAlarm(text){
+  try{if(navigator.vibrate)navigator.vibrate([400,150,400,150,800])}catch(e){}
+  siren();
+  if(document.hidden&&'Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){
+    navigator.serviceWorker.ready.then(function(r){r.showNotification('ALARMA SmartStay',{body:text,tag:'ss-alarm',requireInteraction:true,vibrate:[400,150,400,150,800],icon:'icons/icon-192.png'})}).catch(function(){});
+  }
+}
+function refreshNotifBtn(){
+  var b=$('#bNotif');
+  if(!('Notification' in window)){b.hidden=true;return}
+  b.textContent=Notification.permission==='granted'?'Alertas: activadas':(Notification.permission==='denied'?'Alertas bloqueadas (cámbialo en el navegador)':'Activar alertas');
+  b.disabled=Notification.permission!=='default';
+  $('#bSnd').textContent='Sonido: '+(muted?'no':'sí');
+}
+$('#bNotif').onclick=function(){Notification.requestPermission().then(refreshNotifBtn)};
+$('#bSnd').onclick=function(){muted=!muted;save('ss_mute',muted);refreshNotifBtn();unlock();if(!muted)siren()};
+var deferred=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;$('#bInst').hidden=false});
+$('#bInst').onclick=function(){if(deferred){deferred.prompt();deferred=null;$('#bInst').hidden=true}};
+
+/* ---------- panel principal ---------- */
+function alarmText(a){
+  if(a.mode===0)return 'desarmada';
+  if(a.mode===2)return 'ARMADA (perimetral, estricto)';
+  if(!a.timeOk)return 'por horario, sin hora';
+  return a.armed?'VIGILANDO por horario ('+a.st+' a '+a.ed+')':'por horario, fuera de horario ('+a.st+' a '+a.ed+')';
+}
+function sig(r){return r>-80?'buena':r>-100?'media':'débil'}
+function mk(n){
+  var c=document.createElement('div');c.className='card';
+  c.innerHTML='<div class="hd"><span class="nm"></span><span class="bd"></span></div><div class="meta"></div>'+
+   '<ul><li></li><li></li><li></li></ul><div class="meta lk"></div><div><button class="open">Abrir cerradura</button></div>';
+  c.querySelector('.open').onclick=function(){openTap(n.id,c)};
+  $('#nodes').appendChild(c);return c;
+}
+function updCard(c,n,adj){
+  c._d=n;
+  c.querySelector('.nm').textContent=n.name+' (#'+n.id+')';
+  var bd=c.querySelector('.bd');bd.textContent=n.online?'en línea':'sin respuesta';bd.className='bd '+(n.online?'on':'off');
+  var age=n.age+adj;
+  c.querySelector('.meta').textContent=n.self?'Gateway':(n.online?'Señal '+sig(n.rssi)+' ('+n.rssi+' dBm) · hace '+fmt(age):'visto hace '+fmt(age));
+  c.querySelectorAll('ul li').forEach(function(li,i){
+    var t='sin sensor',k='dim';
+    if(n.mask>>i&1){if(n.closed>>i&1){t='CERRADO';k='ok'}else{t='ABIERTO';k='bad'}}
+    else if(n.buz===i+1){t='zumbador'}
+    li.innerHTML='<span>Sensor '+(i+1)+'</span><b class="'+k+'">'+t+'</b>';
+  });
+  c.querySelector('.lk').textContent=n.relayEn?(n.relayOn?'Cerradura: pulso activo':'Cerradura lista'):(n.buz===5?'Sirena en relevador':'Sin cerradura');
+  c.querySelector('.open').style.display=n.relayEn?'':'none';
+}
+function openTap(id,c){
+  var b=c.querySelector('.open');
+  if(!armTimer[id]){
+    b.textContent='¿Seguro? Toca otra vez';b.className='open confirm';
+    armTimer[id]=setTimeout(function(){armTimer[id]=0;b.textContent='Abrir cerradura';b.className='open'},3000);return;
+  }
+  clearTimeout(armTimer[id]);armTimer[id]=0;b.className='open';
+  if(!cmd('abrir '+id)){b.textContent='Sin conexión ✗';setTimeout(function(){b.textContent='Abrir cerradura'},1800);return}
+  b.disabled=true;b.textContent='Enviando…';
+  pendOpen[id]=setTimeout(function(){delete pendOpen[id];b.disabled=false;b.textContent='Enviado (sin confirmación)';setTimeout(function(){b.textContent='Abrir cerradura'},2500)},7000);
+}
+function openResult(name,ok){
+  if(!state)return;
+  state.nodes.forEach(function(n){
+    if(n.name!==name||!pendOpen[n.id])return;
+    clearTimeout(pendOpen[n.id]);delete pendOpen[n.id];
+    var b=cards[n.id].querySelector('.open');b.disabled=false;b.textContent=ok?'Abierto ✓':'Sin respuesta ✗';
+    setTimeout(function(){b.textContent='Abrir cerradura'},2200);
+  });
+}
+function render(){
+  updChip();
+  if(!state){$('#gwBar').hidden=!(gw==='offline');return}
+  var a=state.alarm,w=state.net,adj=Date.now()-stateAt;
+  $('#gwBar').hidden=gw!=='offline';
+  $('#alarmBar').hidden=!a.active;
+  $('#pendBar').hidden=!a.pending;
+  if(a.pending)$('#pendTxt').textContent='Quedan '+a.pendLeft+' s para cancelar antes de que suene';
+  $('#info').textContent='Hora del gateway: '+a.now+' · Alarma: '+alarmText(a)+' · Avisos al celular: '+(w.push?'sí':'no');
+  $('#bOff').className=(a.mode===0?'cur ':'')+'sec';$('#bSch').className=(a.mode===1?'cur ':'')+'sec';$('#bArm').className=a.mode===2?'cur':'';
+  state.nodes.forEach(function(n){updCard(cards[n.id]||(cards[n.id]=mk(n)),n,adj)});
+  var p=$('#aPanel');
+  if(state.ip&&/^[0-9.]+$/.test(state.ip)){p.href='http://'+state.ip;p.hidden=false;$('#panelNo').hidden=true;p.textContent='Abrir panel del gateway ('+state.ip+')'}
+  $('#foot').textContent='Firmware v'+state.ver+' · App v'+APP;
+}
+$('#sil').onclick=function(){cmd('silenciar')};
+$('#pcancel').onclick=function(){cmd('silenciar')};
+$('#bArm').onclick=function(){cmd('armar')};
+$('#bSch').onclick=function(){cmd('horario')};
+$('#bOff').onclick=function(){cmd('desarmar')};
+
+setInterval(function(){updChip();if(state&&$('#vMain').hidden===false){var adj=Date.now()-stateAt;state.nodes.forEach(function(n){if(cards[n.id])updCard(cards[n.id],n,adj)});renderEv()}},5000);
+
+/* ---------- arranque ---------- */
+try{if(sessionStorage.getItem('ss_sp'))$('#splash').remove();else sessionStorage.setItem('ss_sp','1')}catch(e){}
+setTimeout(function(){var s=$('#splash');if(s)s.remove()},2100);
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(function(){});
+renderEv();
+if(cfg){show('main');connect();render()}else{openSet()}
+window.__ss={get state(){return state},get evs(){return evs},get link(){return link},get gw(){return gw}};
+})();
+</script>
+</body></html>
