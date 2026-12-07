@@ -328,7 +328,7 @@ function updCard(c,n,adj){
   c.querySelector('.nm').textContent=n.name+' (#'+n.id+')';
   var bd=c.querySelector('.bd');bd.textContent=n.online?'en línea':'sin respuesta';bd.className='bd '+(n.online?'on':'off');
   var age=n.age+adj;
-  c.querySelector('.meta').textContent=n.self?'Gateway':(n.online?'Señal '+sig(n.rssi)+' ('+n.rssi+' dBm) · hace '+fmt(age):'visto hace '+fmt(age));
+  c.querySelector('.meta').textContent=n.self?'Gateway':(n.online?'Señal '+sig(n.rssi)+' ('+n.rssi+' dBm, SNR '+Number(n.snr||0).toFixed(1)+' dB) · hace '+fmt(age):'visto hace '+fmt(age));
   c.querySelectorAll('ul li').forEach(function(li,i){
     var t='sin sensor',k='dim';
     if(n.mask>>i&1){if(n.closed>>i&1){t='CERRADO';k='ok'}else{t='ABIERTO';k='bad'}}
