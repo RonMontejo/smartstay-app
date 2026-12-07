@@ -90,13 +90,22 @@ a.btn{display:inline-block;background:#3a322b;color:var(--tx);border-radius:10px
   </form>
  </div>
  <div class="card" style="margin-top:12px">
+  <h2 style="margin-top:6px">Alertas en este teléfono</h2>
+  <form id="fPush" autocomplete="off" onsubmit="return false">
+   <div class="msg">Avisos de cada evento de SmartStay aunque la app esté cerrada. Pide la dirección y el código a quien administra el servicio de alertas.</div>
+   <label>Dirección del servicio de alertas <input id="pUrl" placeholder="https://smartstay-push.xxxx.workers.dev" autocapitalize="off" spellcheck="false"></label>
+   <label>Código de alertas <input id="pCode" type="password" autocomplete="off"></label>
+   <div class="bar"><button type="button" id="bPushOn">Activar alertas</button><button type="button" class="sec" id="bPushTest" hidden>Enviar prueba</button><button type="button" class="sec" id="bPushOff" hidden>Desactivar</button></div>
+   <div class="msg" id="pInfo"></div>
+  </form>
+ </div>
+ <div class="card" style="margin-top:12px">
   <h2 style="margin-top:6px">Este teléfono</h2>
   <div class="bar">
-   <button type="button" class="sec" id="bNotif">Activar alertas</button>
    <button type="button" class="sec" id="bSnd">Sonido: sí</button>
    <button type="button" class="sec" id="bInst" hidden>Instalar app</button>
   </div>
-  <div class="msg" id="nInfo">Las alertas y la sirena solo funcionan con la app abierta. Para recibir avisos con la app cerrada, sigue usando ntfy.</div>
+  <div class="msg" id="nInfo">La sirena y la vibración funcionan con la app abierta.</div>
   <div class="bar"><button type="button" class="sec" id="bOut">Borrar datos de este teléfono</button></div>
  </div>
 </section>
@@ -145,7 +154,7 @@ function chip(txt,cls){var c=$('#chip');c.className='chip '+(cls||'');c.querySel
 var fSet=$('#fSet');
 function openSet(){
   if(cfg){fSet.host.value=cfg.host;fSet.port.value=cfg.port;fSet.user.value=cfg.user;fSet.pass.value=cfg.pass;fSet.base.value=cfg.base}
-  $('#bClose').hidden=!cfg;show('set');refreshNotifBtn();
+  $('#bClose').hidden=!cfg;show('set');refreshNotifBtn();pushRefresh();
 }
 $('#gear').onclick=function(){ if(!$('#vSet').hidden && cfg){show('main')} else openSet() };
 $('#bClose').onclick=function(){show('main')};
@@ -159,7 +168,7 @@ fSet.onsubmit=function(e){
 };
 $('#bOut').onclick=function(){
   if(client){try{client.end(true)}catch(e){}client=null}
-  del('ss_cfg');del('ss_ev');cfg=null;evs=[];state=null;cards={};$('#nodes').innerHTML='';link='off';
+  del('ss_cfg');del('ss_ev');del('ss_push');PU={url:'',code:''};cfg=null;evs=[];state=null;cards={};$('#nodes').innerHTML='';link='off';
   fSet.reset();chip('Sin configurar','');openSet();
 };
 
@@ -237,19 +246,64 @@ function siren(){
 function alertAlarm(text){
   try{if(navigator.vibrate)navigator.vibrate([400,150,400,150,800])}catch(e){}
   siren();
-  if(document.hidden&&'Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){
+  if(document.hidden&&!load('ss_pushon')&&'Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){
     navigator.serviceWorker.ready.then(function(r){r.showNotification('ALARMA SmartStay',{body:text,tag:'ss-alarm',requireInteraction:true,vibrate:[400,150,400,150,800],icon:'icons/icon-192.png'})}).catch(function(){});
   }
 }
-function refreshNotifBtn(){
-  var b=$('#bNotif');
-  if(!('Notification' in window)){b.hidden=true;return}
-  b.textContent=Notification.permission==='granted'?'Alertas: activadas':(Notification.permission==='denied'?'Alertas bloqueadas (cámbialo en el navegador)':'Activar alertas');
-  b.disabled=Notification.permission!=='default';
-  $('#bSnd').textContent='Sonido: '+(muted?'no':'sí');
-}
-$('#bNotif').onclick=function(){Notification.requestPermission().then(refreshNotifBtn)};
+function refreshNotifBtn(){$('#bSnd').textContent='Sonido: '+(muted?'no':'sí')}
 $('#bSnd').onclick=function(){muted=!muted;save('ss_mute',muted);refreshNotifBtn();unlock();if(!muted)siren()};
+/* ---------- alertas push (servicio propio de SmartStay) ---------- */
+var PU=load('ss_push')||{url:'',code:''};
+function pushOk(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function u8(b){b=b.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var s=atob(b),o=new Uint8Array(s.length);for(var i=0;i<s.length;i++)o[i]=s.charCodeAt(i);return o}
+function pmsg(t,err){var e=$('#pInfo');e.textContent=t;e.className='msg'+(err?' err':'')}
+function papi(path,body){return fetch(PU.url+path,{method:'POST',headers:{'Content-Type':'application/json','X-Code':PU.code},body:JSON.stringify(body)})}
+function pushRefresh(){
+  $('#pUrl').value=PU.url||'';$('#pCode').value=PU.code||'';
+  if(!pushOk()){pmsg('Este navegador no permite alertas con la app cerrada. En iPhone hay que instalar la app en la pantalla de inicio (iOS 16.4 o más reciente).',true);$('#bPushOn').disabled=true;return}
+  navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){
+    var on=!!s&&!!load('ss_pushon');
+    $('#bPushOn').hidden=on;$('#bPushTest').hidden=!on;$('#bPushOff').hidden=!on;
+    var den=Notification.permission==='denied';
+    pmsg(on?'Alertas activadas en este teléfono.':(den?'Las notificaciones están bloqueadas para este sitio. Actívalas en los ajustes del navegador.':'Alertas desactivadas.'),den&&!on);
+  }).catch(function(){});
+}
+$('#bPushOn').onclick=async function(){
+  var c={url:$('#pUrl').value.trim().replace(/\/+$/,''),code:$('#pCode').value.trim()};
+  if(!/^https:\/\/[^\s]+$/.test(c.url)||!c.code){pmsg('Escribe la dirección (empieza con https://) y el código.',true);return}
+  PU=c;save('ss_push',PU);pmsg('Activando…');
+  try{
+    var perm=await Notification.requestPermission();
+    if(perm!=='granted'){pmsg('No diste permiso de notificaciones.',true);return}
+    var reg=await navigator.serviceWorker.ready;
+    var v=await (await fetch(PU.url+'/vapid')).json();
+    var key=u8(v.key),sub=await reg.pushManager.getSubscription();
+    if(sub){var cur=sub.options&&sub.options.applicationServerKey?new Uint8Array(sub.options.applicationServerKey):null;
+      if(!cur||cur.length!==key.length||cur.some(function(x,i){return x!==key[i]})){await sub.unsubscribe();sub=null}}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    var r=await papi('/subscribe',{sub:sub.toJSON()});
+    if(r.status===401){pmsg('Código incorrecto.',true);return}
+    if(!r.ok){pmsg('El servicio no aceptó la suscripción.',true);return}
+    save('ss_pushon',true);pushRefresh();
+  }catch(e){pmsg('No se pudo activar: '+(e&&e.message||e),true)}
+};
+$('#bPushTest').onclick=async function(){
+  pmsg('Enviando prueba…');
+  try{
+    var reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();
+    if(!s){pmsg('Activa las alertas primero.',true);return}
+    var r=await papi('/test',{endpoint:s.endpoint}),j=await r.json();
+    pmsg(j.ok?'Prueba enviada: debe llegarte una notificación.':'No se pudo enviar ('+(j.err||j.status||r.status)+').',!j.ok);
+  }catch(e){pmsg('Sin conexión con el servicio de alertas.',true)}
+};
+$('#bPushOff').onclick=async function(){
+  try{
+    var reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();
+    if(s){try{await papi('/unsubscribe',{endpoint:s.endpoint})}catch(e){}await s.unsubscribe()}
+  }catch(e){}
+  save('ss_pushon',false);pushRefresh();
+};
+
 var deferred=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;$('#bInst').hidden=false});
 $('#bInst').onclick=function(){if(deferred){deferred.prompt();deferred=null;$('#bInst').hidden=true}};

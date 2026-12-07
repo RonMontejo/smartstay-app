@@ -1,4 +1,4 @@
-const V = 'ss-v1';
+const V = 'ss-v2';
 const FILES = ['./', 'index.html', 'mqtt.min.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -13,4 +13,22 @@ self.addEventListener('fetch', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.length ? l[0].focus() : self.clients.openWindow('./')));
+});
+
+// Aviso push del servicio de SmartStay
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { t: 'SmartStay', b: e.data ? e.data.text() : '' }; }
+  const urgent = !!d.u;
+  const opts = {
+    body: d.b || '',
+    icon: 'icons/icon-192.png',
+    badge: 'icons/icon-192.png',
+    tag: 'ss-' + (d.ts || Date.now()) + '-' + Math.random().toString(36).slice(2, 6),   // cada evento es una notificacion aparte
+    vibrate: urgent ? [400, 150, 400, 150, 800] : [200],
+    requireInteraction: urgent && /^ALARMA/.test(d.t || ''),
+    timestamp: d.ts || Date.now(),
+    data: { u: urgent }
+  };
+  e.waitUntil(self.registration.showNotification(d.t || 'SmartStay', opts));
 });
