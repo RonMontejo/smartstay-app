@@ -203,7 +203,8 @@ function connect(){
     else if(topic===B+'/evento'){addEvent(s)}
   });
 }
-function cmd(t){ if(client&&client.connected){client.publish(cfg.base+'/cmd',t,{qos:0});return true} return false }
+function who(){return String((cfg&&cfg.user)||'').replace(/[^\w. -]/g,'').slice(0,12)}
+function cmd(t){ if(client&&client.connected){client.publish(cfg.base+'/cmd',t+'|'+who(),{qos:0});return true} return false }
 
 function updChip(){
   if(!cfg){chip('Sin configurar','');return}
