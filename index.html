@@ -111,7 +111,7 @@ a.btn{display:inline-block;background:#3a322b;color:var(--tx);border-radius:10px
 </section>
 
 <section id="vMain" hidden>
- <div id="gwBar" class="alarm pend" hidden><div><b>GATEWAY SIN CONEXIÓN</b><br><span>El gateway no está conectado a internet. Los comandos no llegarán.</span></div></div>
+ <div id="gwBar" class="alarm pend" hidden><div><b>POSIBLE FALLA DE CONEXIÓN DEL GATEWAY</b><br><span>Puede ser pasajero (señal WiFi débil). Intenta mandar la acción de todos modos: si llega una notificación o cambia la sección de Eventos, sí funcionó.</span></div></div>
  <div id="alarmBar" class="alarm" hidden><div><b>ALARMA ACTIVA</b><br><span>Sonando en los nodos con alarma</span></div><button id="sil">Silenciar</button></div>
  <div id="pendBar" class="alarm pend" hidden><div><b>ENTRADA DETECTADA</b><br><span id="pendTxt"></span></div><button id="pcancel">Soy yo, cancelar</button></div>
  <div class="meta" id="info"></div>
@@ -136,7 +136,7 @@ a.btn{display:inline-block;background:#3a322b;color:var(--tx);border-radius:10px
 <script>
 (function(){
 'use strict';
-var APP='1.0';
+var APP='1.1';
 var $=function(s){return document.querySelector(s)};
 function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -210,7 +210,7 @@ function updChip(){
   if(!cfg){chip('Sin configurar','');return}
   if(link==='err'){chip(connErr,'bad');return}
   if(link==='connecting'||link==='off'){chip(connErr||'Conectando…','warn');return}
-  if(gw==='offline'){chip('Gateway sin conexión','bad');return}
+  if(gw==='offline'){chip('Posible falla del gateway','bad');return}
   if(!state){chip('Esperando datos…','warn');return}
   var age=(Date.now()-stateAt)/1000;
   if(age>35){chip('Datos de hace '+fmt(age*1000),'warn');return}
